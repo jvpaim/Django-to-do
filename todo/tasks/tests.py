@@ -70,6 +70,15 @@ class TaskFlowTests(TestCase):
         self.assertEqual(response.status_code, 405)
         self.assertTrue(Task.objects.filter(id=task.id).exists())
 
+    def test_delete_control_uses_post_form(self):
+        user = self._login()
+        task = Task.objects.create(username=user, title='t')
+        response = self.client.get(reverse('tasks'))
+        delete_url = reverse('delete_task', args=[task.id])
+        self.assertContains(response, f'data-target="#deleteTaskModal{task.id}"')
+        self.assertContains(response, f'<form method="POST" action="{delete_url}">')
+        self.assertNotContains(response, f'<a href="{delete_url}"')
+
     def test_delete_task_requires_csrf_token(self):
         user = self._login()
         task = Task.objects.create(username=user, title='t')
